@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahakumbh Crowd Management</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    /* Interactive Water Ripple Background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at center, #1a237e, #000);
+      z-index: -2;
+    }
+    canvas#bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(0,0,0,0.6);
+    }
+    section {
+      padding: 20px;
+      margin: 20px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 12px;
+    }
+    h2 {
+      color: #ffca28;
+    }
+    button {
+      background: #ff5722;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .task {
+      background: #333;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <header>
+    <h1>AI-Powered Crowd Management – Mahakumbh 2027</h1>
+    <p>Sandip University Hackathon Demo</p>
+  </header>
+
+  <section>
+    <h2>Drone Surveillance & Live Feed</h2>
+    <video width="100%" controls autoplay muted loop>
+      <source src="https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4" type="video/mp4">
+    </video>
+    <p>AI Overlay: Detecting high density crowd zones 🔴</p>
+  </section>
+
+  <section>
+    <h2>River Safety Monitoring (Godavari Ghats)</h2>
+    <p>⚠ Ramkund Ghat Overcrowded – Please wait before entry.</p>
+    <p>Safe Ghats: Tapovan, Panchavati</p>
+  </section>
+
+  <section>
+    <h2>Lost Child / Family Tracking</h2>
+    <button onclick="alert('Case Created: Child Wristband 1023 Lost near Gate B')">Report Lost</button>
+    <button onclick="alert('Face Recognition Match: Child found at Sector 3')">Run Face Recognition</button>
+  </section>
+
+  <section>
+    <h2>Festival Schedule + Crowd Prediction</h2>
+    <ul>
+      <li>Morning Snan – 6:00 AM – Moderate Crowd</li>
+      <li>Evening Aarti – 6:30 PM – 🚨 Heavy Crowd Expected</li>
+      <li>Special Pooja – 9:00 PM – High Security</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Volunteer Command Center</h2>
+    <div class="task">Task 1: Water distribution at Gate 2</div>
+    <div class="task">Task 2: Cleanliness check at Sector A</div>
+    <div class="task">Task 3: Traffic assistance at Parking 3</div>
+    <button onclick="alert('Emergency Marked at Sector B!')">Mark Emergency</button>
+  </section>
+
+  <section>
+    <h2>AI Assistant (Multilingual)</h2>
+    <input id="query" placeholder="Ask me (EN/HI/MR)..." style="width:70%;padding:8px;">
+    <button onclick="askAI()">Ask</button>
+    <p id="answer"></p>
+  </section>
+
+  <script>
+    // Floating diya particles effect
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Diya {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + Math.random() * 100;
+        this.size = Math.random() * 3 + 2;
+        this.speed = Math.random() * 1 + 0.5;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = 'orange';
+        ctx.fill();
+      }
+      update() {
+        this.y -= this.speed;
+        if(this.y < -10) {
+          this.y = canvas.height + 10;
+          this.x = Math.random() * canvas.width;
+        }
+        this.draw();
+      }
+    }
+
+    let diyas = [];
+    for(let i=0; i<50; i++) {
+      diyas.push(new Diya());
+    }
+
+    function animate() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      diyas.forEach(d => d.update());
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Simple AI Assistant mock
+    function askAI(){
+      const q = document.getElementById('query').value.toLowerCase();
+      let ans = "I am not sure.";
+      if(q.includes("exit") || q.includes("gate")) ans = "Nearest Exit: Gate 3";
+      else if(q.includes("water")) ans = "Water points available at Gate 2 & 5";
+      else if(q.includes("first aid")) ans = "First Aid camp at Sector C";
+      else if(q.includes("namaskar") || q.includes("hello")) ans = "🙏 नमस्कार! मी मदतीसाठी आहे.";
+      document.getElementById('answer').innerText = ans;
+    }
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>

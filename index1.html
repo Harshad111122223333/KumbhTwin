@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KumbhTwin – Crowd & Disaster Management (Web MVP)</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827ee; --muted:#94a3b8; --text:#e5e7eb; --accent:#22c55e; --accent2:#38bdf8; --warn:#f59e0b; --danger:#ef4444; --ok:#16a34a;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+    a{color:var(--accent2);text-decoration:none}
+    header{position:sticky;top:0;background:linear-gradient(180deg,#0f172a,rgba(15,23,42,0.6));backdrop-filter:blur(8px);z-index:50;border-bottom:1px solid #1f2937}
+    .container{max-width:1180px;margin:0 auto;padding:0 18px}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;gap:10px;align-items:center}
+    .brand .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;color:#0b1020}
+    .btn{background:var(--accent);color:#041016;border:none;padding:10px 16px;border-radius:14px;font-weight:700;cursor:pointer;transition:transform .06s ease,opacity .2s;color:#051014}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:#1f2937;color:#e5e7eb;border:1px solid #334155}
+    .btn.warn{background:var(--warn);color:#0b1020}
+    .btn.danger{background:var(--danger);color:#0b1020}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;padding:40px 0 26px}
+    .hero h1{font-size:clamp(28px,4vw,46px);line-height:1.1;margin:0 0 12px 0}
+    .hero p{color:var(--muted);font-size:clamp(14px,1.7vw,18px)}
+    .card{background:var(--card);border:1px solid #1f2937;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .grid{display:grid;gap:16px}
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .grid-2{grid-template-columns:repeat(2,1fr)}
+    .grid-4{grid-template-columns:repeat(4,1fr)}
+    @media(max-width:1024px){.grid-4{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:900px){.hero{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}}
+    h2{font-size:24px;margin:8px 0 6px}
+    h3{font-size:18px;margin:6px 0}
+    section{padding:22px 0}
+    .badge{display:inline-block;padding:4px 10px;border:1px solid #334155;border-radius:999px;color:#cbd5e1;font-size:12px}
+    input,select,textarea{width:100%;padding:10px;border-radius:12px;background:#0b1224;border:1px solid #27324a;color:#e5e7eb}
+    label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
+    .footer{border-top:1px solid #1f2937;color:#94a3b8;padding:20px 0 40px}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;background:#0b1224;border:1px solid #27324a;border-bottom-width:3px;padding:2px 8px;border-radius:8px}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:#0b1224;border:1px solid #27324a;color:#cbd5e1}
+    .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .mt-1{margin-top:6px}.mt-2{margin-top:10px}.mt-3{margin-top:16px}.mt-4{margin-top:22px}
+    .hidden{display:none}
+    .list{margin:0;padding-left:18px;color:#cbd5e1}
+    .list li{margin:6px 0}
+    .success{border-color:#14532d;background:rgba(34,197,94,.09)}
+    .risk-low{border-left:6px solid var(--accent)}
+    .risk-med{border-left:6px solid var(--warn)}
+    .risk-high{border-left:6px solid var(--danger)}
+    #map{width:100%;height:320px;border-radius:16px;border:1px solid #1f2937;background:#0b1224;display:grid;place-items:center;color:#94a3b8}
+    .lang{cursor:pointer}
+    .stat{display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid #27324a;border-radius:14px;background:#0b1224}
+    .progress{height:10px;background:#0b1224;border:1px solid #27324a;border-radius:999px;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%}
+    .ticker{display:flex;gap:12px;overflow:auto;white-space:nowrap}
+    .chip{display:inline-flex;align-items:center;gap:8px;background:#0b1224;border:1px solid #27324a;padding:8px 12px;border-radius:999px}
+    .chat{height:220px;overflow:auto;background:#0b1224;border:1px solid #27324a;border-radius:14px;padding:10px}
+    .msg{margin:6px 0}
+    .msg.me{text-align:right}
+    .msg .b{display:inline-block;padding:8px 12px;border-radius:14px;background:#1f2937}
+    .msg.me .b{background:#0ea5e9;color:#041016}
+    .task{padding:10px;border:1px dashed #334155;border-radius:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">KT</div>
+        <div>
+          <div style="font-weight:800">KumbhTwin – Crowd & Disaster Web MVP</div>
+          <div class="badge">Digital Twin • AI • Multilingual</div>
+        </div>
+      </div>
+      <div class="flex">
+        <a class="pill" href="#heat">Heatmap</a>
+        <a class="pill" href="#dashboard">Dashboard</a>
+        <a class="pill" href="#demo">Risk Demo</a>
+        <a class="pill" href="#assistant">Assistant</a>
+        <a class="pill" href="#lost">Lost+Found</a>
+        <a class="pill" href="#volunteers">Volunteers</a>
+        <span class="pill lang" id="langToggle" title="Switch language">EN / MR / HI</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1 id="titleText">AI‑assisted digital twin for safe, smooth Kumbh flow</h1>
+        <p id="subtitleText">Predict congestion, optimize resources, and guide visitors with multilingual instructions.</p>
+        <div class="mt-3 flex">
+          <button class="btn" onclick="scrollToId('heat')">See Heatmap</button>
+          <button class="btn secondary" onclick="scrollToId('demo')">Try Risk Model</button>
+        </div>
+        <div class="mt-2">
+          <span class="kbd">Tip</span> This single HTML file works offline (no backend). Map/heat require internet for tiles.
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="mt-1">One‑liner</h3>
+        <p style="color:#cbd5e1" id="oneliner">We forecast risk zones before congestion occurs and suggest diversions in seconds.</p>
+        <div class="grid grid-3 mt-2">
+          <div class="card">
+            <div class="badge">Pain</div>
+            <p class="mt-1" id="pain">Manual updates lag; bottlenecks escalate quickly at snan.</p>
+          </div>
+          <div class="card">
+            <div class="badge">Solution</div>
+            <p class="mt-1" id="solmini">Digital twin + IoT feeds → risk score, heatmap, voice guidance.</p>
+          </div>
+          <div class="card">
+            <div class="badge">Impact</div>
+            <p class="mt-1" id="impact">Faster response, safer movement, better resource usage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEATMAP + ALERTS -->
+    <section id="heat" class="card">
+      <h2>Real‑time Crowd Heatmap & Alerts</h2>
+      <div id="map" class="card">Loading map… (needs internet for tiles)</div>
+      <div class="mt-2 ticker" id="alerts"></div>
+      <div class="mt-2 flex">
+        <button class="btn" onclick="startSim()">Start Simulation</button>
+        <button class="btn secondary" onclick="stopSim()">Stop</button>
+        <button class="btn warn" onclick="injectIncident()">Inject Incident (Gate 2)</button>
+      </div>
+    </section>
+
+    <!-- RESOURCE DASHBOARD -->
+    <section id="dashboard" class="card">
+      <h2>Resource Dashboard</h2>
+      <div class="grid grid-4">
+        <div class="card">
+          <h3>Foot Traffic</h3>
+          <div class="stat"><span>Per min</span><strong id="ft">—</strong></div>
+          <div class="progress mt-1"><div class="bar" id="ftBar"></div></div>
+        </div>
+        <div class="card">
+          <h3>Water Demand</h3>
+          <div class="stat"><span>Liters</span><strong id="water">—</strong></div>
+          <div class="progress mt-1"><div class="bar" id="waterBar"></div></div>
+        </div>
+        <div class="card">
+          <h3>Sanitation Load</h3>
+          <div class="stat"><span>Usage</span><strong id="san">—</strong></div>
+          <div class="progress mt-1"><div class="bar" id="sanBar"></div></div>
+        </div>
+        <div class="card">
+          <h3>Power Demand</h3>
+          <div class="stat"><span>kW</span><strong id="power">—</strong></div>
+          <div class="progress mt-1"><div class="bar" id="powerBar"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RISK MODEL DEMO -->
+    <section id="demo" class="card">
+      <h2>Risk Model – Try it</h2>
+      <div class="grid grid-2 mt-2">
+        <div>
+          <label for="sector">Sector / Ghat</label>
+          <select id="sector"><option>Sector A</option><option>Sector B</option><option>Sector C</option></select>
+          <label class="mt-2" for="density">Estimated Density (people / 10 m²)</label>
+          <input id="density" type="number" min="0" placeholder="e.g., 35" />
+          <label class="mt-2" for="inflow">Inflow (people per minute)</label>
+          <input id="inflow" type="number" min="0" placeholder="e.g., 900" />
+          <label class="mt-2" for="capacity">Exit Capacity (people per minute)</label>
+          <input id="capacity" type="number" min="0" placeholder="e.g., 800" />
+          <label class="mt-2" for="event">Event Mode</label>
+          <select id="event"><option value="normal">Normal</option><option value="peak">Peak (Snan)</option></select>
+          <label class="mt-2" for="weather">Weather</label>
+          <select id="weather"><option value="normal">Normal</option><option value="hot">Hot</option></select>
+          <div class="mt-3 flex">
+            <button class="btn" onclick="runDemo()">Compute Risk</button>
+            <button class="btn secondary" onclick="preset('low')">Low</button>
+            <button class="btn warn" onclick="preset('med')">Med</button>
+            <button class="btn danger" onclick="preset('high')">High</button>
+            <button class="btn secondary" onclick="resetDemo()">Reset</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="output">
+            <h3>Result</h3>
+            <div id="riskBox" class="stat"><span>Risk</span><strong id="riskLevel">—</strong></div>
+            <div class="stat mt-2"><span>Queue Δ (in - out)</span><strong id="queueDelta">—</strong></div>
+            <div class="stat mt-2"><span>Actions</span><span id="actions">Fill inputs & Compute.</span></div>
+            <div class="mt-2"><button class="btn secondary" onclick="exportPlan()">Export Plan (.txt)</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section id="assistant" class="card">
+      <h2>Visitor Voice/Text Assistant (MR/HI/EN)</h2>
+      <div class="grid grid-2">
+        <div>
+          <div class="chat" id="chat"></div>
+          <div class="mt-2 flex">
+            <input id="chatInput" placeholder="Ask: nearest exit / which gate / water / first aid" />
+            <button class="btn" onclick="sendMsg()">Send</button>
+          </div>
+        </div>
+        <div class="card success">
+          <h3>Phrases you can try</h3>
+          <div class="flex">
+            <span class="chip" onclick="quick('nearest exit')">nearest exit</span>
+            <span class="chip" onclick="quick('which gate')">which gate</span>
+            <span class="chip" onclick="quick('first aid')">first aid</span>
+            <span class="chip" onclick="quick('water')">water</span>
+          </div>
+          <p class="mt-2">Assistant answers in the language currently set via the EN/MR/HI toggle on top.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOST & FOUND -->
+    <section id="lost" class="card">
+      <h2>Lost & Found – Wristband Mock</h2>
+      <div class="grid grid-2">
+        <div>
+          <label>Name</label><input id="lfName" placeholder="e.g., Aarti Patil"/>
+          <label class="mt-2">Wristband ID</label><input id="lfId" placeholder="e.g., WB-10293"/>
+          <label class="mt-2">Last Seen Sector</label>
+          <select id="lfSector"><option>Sector A</option><option>Sector B</option><option>Sector C</option></select>
+          <button class="btn mt-2" onclick="createCase()">Create Case</button>
+        </div>
+        <div>
+          <div id="lfList" class="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOLUNTEERS -->
+    <section id="volunteers" class="card">
+      <h2>Volunteer Task Panel</h2>
+      <div id="tasks" class="grid grid-3"></div>
+    </section>
+
+    <section class="card">
+      <h2>Roadmap</h2>
+      <div class="grid grid-3">
+        <div class="card"><h3>Phase 1</h3><p>MVP + simulations</p></div>
+        <div class="card"><h3>Phase 2</h3><p>Connect cameras & sensors (LoRaWAN)</p></div>
+        <div class="card"><h3>Phase 3</h3><p>Pilot with on‑ground staff</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">Built for <strong>SunHacks @ Sandip University</strong> · Push this single file to GitHub Pages for hosting.</div>
+  </footer>
+
+  <script>
+    function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}    
+
+    // ===== HEATMAP SIMULATION (Leaflet + leaflet.heat) =====
+    let map, heat, simTimer=null, markersLayer, routesLayer;
+    const sectors = { 'Sector A':[19.993,73.774], 'Sector B':[20.002,73.792], 'Sector C':[20.012,73.808] };
+    const gates = { 'Gate 1':[19.998,73.785], 'Gate 2':[20.006,73.795], 'Gate 3':[20.004,73.777], 'Gate 4':[19.991,73.801] };
+    const peoplePts = [];
+
+    function initMap(){
+      const Lcss = document.createElement('link'); Lcss.rel='stylesheet'; Lcss.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      const Ljs = document.createElement('script'); Ljs.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      const Hjs = document.createElement('script'); Hjs.src='https://unpkg.com/leaflet.heat/dist/leaflet-heat.js';
+      Hjs.onload = ()=>{
+        const mapDiv = document.getElementById('map'); mapDiv.textContent='';
+        map = L.map('map').setView([19.999, 73.79], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+        heat = L.heatLayer([], {radius:25, blur:15, maxZoom:17}).addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+        routesLayer = L.layerGroup().addTo(map);
+        Object.entries(sectors).forEach(([name,coords])=> L.marker(coords).addTo(markersLayer).bindPopup(name));
+        Object.entries(gates).forEach(([name,coords])=> L.circleMarker(coords,{radius:6}).addTo(markersLayer).bindPopup(name));
+        drawEmergencyRoutes();
+      };
+      document.head.appendChild(Lcss); document.head.appendChild(Ljs); document.head.appendChild(Hjs);
+    }
+
+    function randAround([lat,lng],spread=0.005){
+      return [lat + (Math.random()-0.5)*spread, lng + (Math.random()-0.5)*spread, Math.random()];
+    }
+
+    function startSim(){ if(!heat){alert('Map not loaded yet.'); return;} stopSim(); simTimer = setInterval(simTick, 1200); pushAlert('Simulation started'); }
+    function stopSim(){ if(simTimer){ clearInterval(simTimer); simTimer=null; pushAlert('Simulation stopped'); } }
+
+    function simTick(){
+      // generate points around sectors, more around one random focus
+      const keys = Object.keys(sectors);
+      const focus = keys[Math.floor(Math.random()*keys.length)];
+      const arr=[]; for(let i=0;i<120;i++){ arr.push(randAround(sectors[focus], 0.01)); }
+      for(let k of keys){ for(let i=0;i<60;i++){ arr.push(randAround(sectors[k], 0.008)); } }
+      heat.setLatLngs(arr);
+      // update resource dashboard pseudo numbers
+      updateResources();
+    }
+
+    function drawEmergencyRoutes(){
+      routesLayer.clearLayers();
+      // simple polylines between gates (mock one‑way suggestions)
+      const r1 = L.polyline([gates['Gate 1'], gates['Gate 4']],{color:'#22c55e'}).addTo(routesLayer).bindPopup('Recommended Exit Route');
+    }
+
+    function injectIncident(){ pushAlert('⚠️ Gate 2 overcrowding – divert to Gate 4'); if(map){ L.circle(gates['Gate 2'],{radius:220,color:'#ef4444'}).addTo(routesLayer); } }
+
+    function pushAlert(text){ const wrap=document.getElementById('alerts'); const el=document.createElement('span'); el.className='chip'; el.textContent=new Date().toLocaleTimeString()+" · "+text; wrap.prepend(el); }
+
+    // ===== RESOURCE DASHBOARD =====
+    function updateBar(id,val){ document.getElementById(id).style.width = Math.max(3, Math.min(100, val))+'%'; }
+    function updateResources(){
+      const ft = 400 + Math.floor(Math.random()*1200); // per min
+      const water = 30 + Math.floor(Math.random()*70); // %
+      const san = 20 + Math.floor(Math.random()*80); // %
+      const power = 40 + Math.floor(Math.random()*60); // %
+      document.getElementById('ft').textContent = ft+'/min'; updateBar('ftBar', ft/20);
+      document.getElementById('water').textContent = water+'%'; updateBar('waterBar', water);
+      document.getElementById('san').textContent = san+'%'; updateBar('sanBar', san);
+      document.getElementById('power').textContent = power+'%'; updateBar('powerBar', power);
+      // generate volunteer tasks based on thresholds
+      const tasks=[];
+      if(san>70) tasks.push(['Sanitation refill at Sector B','Assign 2 volunteers with supplies']);
+      if(water>65) tasks.push(['Water kiosks load high near Gate 1','Deploy extra tanker']);
+      if(ft>1400) tasks.push(['Marshal crowd near Sector A','Create one‑way lane for 10 min']);
+      renderTasks(tasks);
+    }
+
+    // ===== RISK MODEL (same as earlier, tuned) =====
+    function preset(level){ const d = density, i = inflow, c = capacity, e = event; }
+    function preset(level){
+      const d=document.getElementById('density'); const i=document.getElementById('inflow'); const c=document.getElementById('capacity'); const e=document.getElementById('event');
+      if(level==='low'){d.value=20;i.value=400;c.value=700;e.value='normal';}
+      if(level==='med'){d.value=45;i.value=900;c.value=800;e.value='normal';}
+      if(level==='high'){d.value=70;i.value=1600;c.value=900;e.value='peak';}
+      runDemo();
+    }
+    function riskScore(density, inflow, capacity, event, weather){
+      const baseMax = event==='peak'?55:45; // comfortable density per 10 m²
+      const sat = density / baseMax; // >1 risky
+      const qDelta = inflow - capacity; // +ve queue builds
+      const qFactor = qDelta<=0 ? 0 : Math.min(qDelta/600, 1.2);
+      const heat = weather==='hot' ? 0.2 : 0.0;
+      const score = 0.7*sat + 0.5*qFactor + heat;
+      return {score, qDelta};
+    }
+    function actionsFor(score, qDelta){
+      const acts = [];
+      if(score < 0.9){ acts.push('Maintain flow; routine patrols.'); }
+      else if(score < 1.4){ if(qDelta>0) acts.push('Stagger inflow 5–10 min.'); acts.push('Open one auxiliary exit.'); acts.push('Play advisory announcement.'); }
+      else { acts.push('Divert to adjacent sector.'); acts.push('Open all auxiliary exits; one‑way lanes.'); acts.push('Deploy marshals + barricades 15 min.'); acts.push('Priority passage for elderly/children.'); }
+      return acts;
+    }
+    function runDemo(){
+      const sec = document.getElementById('sector').value;
+      const density = Number(document.getElementById('density').value||0);
+      const inflow = Number(document.getElementById('inflow').value||0);
+      const capacity = Number(document.getElementById('capacity').value||0);
+      const event = document.getElementById('event').value;
+      const weather = document.getElementById('weather').value;
+      if(!density||!inflow||!capacity){return alert('Please fill density, inflow and capacity');}
+      const {score, qDelta} = riskScore(density, inflow, capacity, event, weather);
+      const riskEl = document.getElementById('riskLevel'); const box = document.getElementById('output'); const deltaEl = document.getElementById('queueDelta'); const actsEl = document.getElementById('actions');
+      let cls='risk-low', label='LOW'; if(score>=0.9 && score<1.4){cls='risk-med'; label='MEDIUM';} if(score>=1.4){cls='risk-high'; label='HIGH';}
+      box.classList.remove('risk-low','risk-med','risk-high'); box.classList.add(cls);
+      riskEl.textContent = label+` (${score.toFixed(2)})`; deltaEl.textContent = (qDelta>=0?'+':'') + qDelta + '/min'; actsEl.textContent = actionsFor(score,qDelta).join(' | ');
+      pushAlert(`Risk ${label} at ${sec}. Actions suggested.`);
+    }
+    function resetDemo(){ document.getElementById('density').value=''; document.getElementById('inflow').value=''; document.getElementById('capacity').value=''; document.getElementById('event').value='normal'; document.getElementById('weather').value='normal'; document.getElementById('riskLevel').textContent='—'; document.getElementById('queueDelta').textContent='—'; document.getElementById('actions').textContent='Fill inputs & Compute.'; const box = document.getElementById('output'); box.classList.remove('risk-low','risk-med','risk-high'); }
+    function exportPlan(){ const sec = document.getElementById('sector').value; const risk = document.getElementById('riskLevel').textContent; const qd = document.getElementById('queueDelta').textContent; const acts = document.getElementById('actions').textContent; const content = `Kumbh CrowdFlow Plan
+Sector: ${sec}
+Risk: ${risk}
+Queue Delta: ${qd}
+Actions: ${acts}
+Time: ${new Date().toLocaleString()}`; const blob = new Blob([content], {type:'text/plain'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='crowdflow_plan.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 2000); }
+
+    // ===== ASSISTANT (rule‑based demo, multilingual) =====
+    const packs = {
+      EN:{ title:'AI‑assisted digital twin for safe, smooth Kumbh flow', sub:'Predict congestion, optimize resources, and guide visitors with multilingual instructions.', one:'We forecast risk zones before congestion occurs and suggest diversions in seconds.', pain:'Manual updates lag; bottlenecks escalate quickly at snan.', sol:'Digital twin + IoT feeds → risk score, heatmap, voice guidance.', imp:'Faster response, safer movement, better resource usage.', replies:{ exit:'Nearest safe exit is Gate 4. Follow green signage.', gate:'Avoid Gate 2 due to congestion. Use Gate 4.', firstaid:'Nearest first‑aid: Clinic A, 300m east of Gate 3.', water:'Water kiosk: Stand W‑2 near Sector B.' } },
+      MR:{ title:'AI च्या मदतीने सुरक्षित व सुरळीत कुंभ प्रवाह', sub:'गर्दीचा अंदाज, संसाधनांचे नियोजन आणि बहुभाषिक मार्गदर्शन.', one:'आम्ही गर्दी होण्यापूर्वीच धोका क्षेत्र ओळखतो व पर्यायी मार्ग सुचवतो.', pain:'हाताने माहिती देण्यात उशीर होतो; स्नानावेळी bottlenecks वाढतात.', sol:'Digital twin + IoT → Risk score, Heatmap, Voice guidance.', imp:'जलद प्रतिसाद, सुरक्षित हालचाल, संसाधनांचा योग्य वापर.', replies:{ exit:'जवळचा सुरक्षित मार्ग Gate 4. हिरव्या चिन्हांचे अनुसरण करा.', gate:'Gate 2 ला गर्दी आहे. कृपया Gate 4 वापरा.', firstaid:'जवळचे First‑aid: Clinic A, Gate 3 च्या पूर्वेला 300 मी.', water:'पाणी काउंटर: Stand W‑2, Sector B.' } },
+      HI:{ title:'AI सह सुरक्षित और सुगम कुंभ प्रबंधन', sub:'भीड़ पूर्वानुमान, संसाधन अनुकूलन और बहुभाषी मार्गदर्शन।', one:'हम भीड़ बनने से पहले जोखिम ज़ोन पहचानते हैं और वैकल्पिक मार्ग सुझाते हैं।', pain:'मैन्युअल अपडेट धीमे; स्नान पर bottlenecks बढ़ते हैं।', sol:'Digital twin + IoT → Risk score, Heatmap, Voice guidance.', imp:'तेज़ प्रतिक्रिया, सुरक्षित आवाजाही, संसाधनों का बेहतर उपयोग।', replies:{ exit:'निकास Gate 4 सबसे सुरक्षित है। हरे संकेतों का पालन करें।', gate:'Gate 2 भीड़भाड़ है, कृपया Gate 4 जाएँ।', firstaid:'नज़दीकी First‑aid: Clinic A, Gate 3 से 300m पूर्व।', water:'पानी कियोस्क: Stand W‑2, Sector B.' } }
+    };
+    let curLang='EN';
+
+    function sendMsg(){ const i=document.getElementById('chatInput'); const text=(i.value||'').trim().toLowerCase(); if(!text) return; addMsg(text,true); i.value=''; const p=packs[curLang].replies; let r=''; if(text.includes('exit')) r=p.exit; else if(text.includes('gate')) r=p.gate; else if(text.includes('first')) r=p.firstaid; else if(text.includes('water')||text.includes('pani')) r=p.water; else r=curLang==='EN'? 'Please ask about exit, gate, first aid, or water.':'कृपया exit/gate/first aid/water बद्दल विचारा.'; setTimeout(()=>addMsg(r,false), 300); }
+    function quick(t){ document.getElementById('chatInput').value=t; sendMsg(); }
+    function addMsg(t,me){ const c=document.getElementById('chat'); const row=document.createElement('div'); row.className='msg'+(me?' me':''); const b=document.createElement('span'); b.className='b'; b.textContent=t; row.appendChild(b); c.appendChild(row); c.scrollTop=c.scrollHeight; }
+
+    // ===== LOST & FOUND =====
+    function createCase(){ const n=document.getElementById('lfName').value.trim(); const id=document.getElementById('lfId').value.trim(); const sec=document.getElementById('lfSector').value; if(!n||!id) return alert('Fill name and wristband ID'); const card=document.createElement('div'); card.className='task'; card.innerHTML=`<strong>Case:</strong> ${n} (${id})<br><span>Last seen:</span> ${sec} · <em>Alert sent to nearby volunteers.</em>`; document.getElementById('lfList').prepend(card); pushAlert(`🔎 Lost & Found case created for ${n} (${id}) at ${sec}`); }
+
+    // ===== VOLUNTEER TASKS =====
+    function renderTasks(tasks){ const wrap=document.getElementById('tasks'); wrap.innerHTML=''; if(!tasks.length){ wrap.innerHTML='<div class="task">No priority tasks. Continue routine patrol.</div>'; return;} tasks.forEach(([t,sub])=>{ const d=document.createElement('div'); d.className='task'; d.innerHTML=`<strong>${t}</strong><br><span>${sub}</span>`; wrap.appendChild(d); }); }
+
+    // ===== Lang Toggle =====
+    function setLang(k){ curLang=k; const pack=packs[k]; document.getElementById('titleText').textContent=pack.title; document.getElementById('subtitleText').textContent=pack.sub; document.getElementById('oneliner').textContent=pack.one; document.getElementById('pain').textContent=pack.pain; document.getElementById('solmini').textContent=pack.sol; document.getElementById('impact').textContent=pack.imp; pushAlert(`Language switched to ${k}`); }
+    document.addEventListener('DOMContentLoaded',()=>{ initMap(); setLang('EN'); renderTasks([]); });
+    document.getElementById('langToggle').addEventListener('click',()=>{ setLang(curLang==='EN'?'MR':(curLang==='MR'?'HI':'EN')); });
+  </script>
+</body>
+</html>

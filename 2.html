@@ -1,0 +1,318 @@
+/*
+KumbhTwin — Single-file React component prototype
+Tech: React + Tailwind CSS (one-file demo for preview)
+
+How to use:
+1. Create a new Vite React app (recommended):
+   npm create vite@latest kumbhtwin -- --template react
+   cd kumbhtwin
+2. Install Tailwind CSS (follow Tailwind + Vite guide):
+   npm install -D tailwindcss postcss autoprefixer
+   npx tailwindcss init -p
+   // configure tailwind.config.cjs and ./src/index.css
+3. Replace App.jsx with this file's contents (or paste component into src/App.jsx)
+4. Start dev server: npm install && npm run dev
+
+Notes:
+- This is a front-end prototype. Backend integrations (IoT, AI, maps, auth) are marked with placeholders and comments.
+- The temple background is an animated SVG silhouette + parallax + subtle particle animation implemented in pure CSS & SVG.
+- Use this for hackathon demo, screens, and interactive UI presentation.
+*/
+
+import React from 'react';
+
+export default function App() {
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-indigo-900 via-blue-900 to-black text-slate-100 antialiased">
+      <Header />
+      <Hero />
+      <main className="max-w-7xl mx-auto px-6 py-12 grid gap-12">
+        <QuickStats />
+        <FeaturesGrid />
+        <LiveDemoSection />
+        <Integrations />
+        <Footer />
+      </main>
+    </div>
+  );
+}
+
+function Header() {
+  return (
+    <header className="py-6">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-6">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center text-indigo-900 font-bold shadow-lg">KT</div>
+          <div>
+            <h1 className="text-xl font-semibold">KumbhTwin</h1>
+            <p className="text-xs text-slate-300">AI-powered digital twin for crowd & disaster management</p>
+          </div>
+        </div>
+        <nav className="hidden md:flex gap-6 text-sm text-slate-200">
+          <a className="hover:underline" href="#features">Features</a>
+          <a className="hover:underline" href="#demo">Live Demo</a>
+          <a className="hover:underline" href="#integrations">Integrations</a>
+          <a className="hover:underline" href="#contact">Contact</a>
+        </nav>
+        <div className="flex items-center gap-3">
+          <button className="px-4 py-2 bg-amber-400 text-indigo-900 rounded-md font-semibold shadow">Request Demo</button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative overflow-hidden rounded-2xl shadow-2xl">
+      {/* Animated temple background */}
+      <div className="absolute inset-0 -z-10">
+        <TempleScene />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h2 className="text-4xl md:text-5xl font-extrabold leading-tight">KumbhTwin</h2>
+          <p className="mt-4 text-slate-200 max-w-xl">An AI-powered digital twin to monitor, predict and manage crowds and disasters at large religious events. 3D simulations, IoT telemetry, drone & CCTV feeds, multilingual assistant and more — built for safety and scale.</p>
+
+          <div className="mt-6 flex gap-3">
+            <button className="px-5 py-3 bg-amber-400 text-indigo-900 rounded-md font-semibold">Launch Live Demo</button>
+            <button className="px-5 py-3 border border-slate-500 rounded-md">View Docs</button>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 text-sm text-slate-300">
+            <div>Real-time Crowd Heatmaps</div>
+            <div>Wearable GPS Bands</div>
+            <div>Drone & CCTV Fusion</div>
+            <div>Emergency SOS + Volunteer App</div>
+          </div>
+        </div>
+
+        <div>
+          <div className="bg-black/40 border border-white/10 rounded-xl p-4 backdrop-blur-sm shadow-lg">
+            <div className="h-72 rounded-lg overflow-hidden">
+              {/* 3D simulation placeholder */}
+              <SimulationCanvas />
+            </div>
+            <div className="mt-3 text-xs text-slate-300">Interactive 3D twin preview (placeholder). Connect with Cesium/Three.js for a full 3D simulation.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TempleScene() {
+  return (
+    <div className="w-full h-full relative" aria-hidden>
+      {/* sky glow */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-indigo-950 to-transparent opacity-80" />
+
+      {/* animated floating lights */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="animate-float particle" style={{left: '10%', top: '20%'}} />
+        <div className="animate-float particle" style={{left: '30%', top: '40%', animationDelay: '1s'}} />
+        <div className="animate-float particle" style={{left: '60%', top: '15%', animationDelay: '0.5s'}} />
+        <div className="animate-float particle" style={{left: '80%', top: '35%', animationDelay: '1.5s'}} />
+      </div>
+
+      {/* temple SVG silhouette */}
+      <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" className="w-full absolute bottom-0">
+        <defs>
+          <linearGradient id="grad1" x1="0%" x2="0%" y1="0%" y2="100%">
+            <stop offset="0%" stopColor="#ffd880" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grad1)" />
+        {/* Simple silhouette art */}
+        <g fill="#0b1220">
+          <path d="M0 300 Q150 200 300 260 T600 260 T900 260 T1200 260 T1600 260 L1600 400 L0 400 Z" opacity="0.95" />
+          <path d="M180 260 L220 160 L250 260 Z" />
+          <path d="M420 260 L470 120 L520 260 Z" />
+          <path d="M740 260 L800 80 L860 260 Z" />
+          <path d="M1060 260 L1130 140 L1200 260 Z" />
+        </g>
+      </svg>
+
+      <style>{`
+        .particle{
+          position:absolute; width:10px; height:10px; border-radius:9999px; background: radial-gradient(circle at 30% 30%, #fff7d6, #ffd580 40%, rgba(255,165,0,0.08)); box-shadow:0 0 30px 6px rgba(255,200,80,0.12);
+          transform:translateY(0);
+        }
+        @keyframes floaty { 0%{transform:translateY(0) scale(1);}50%{transform:translateY(-20px) scale(1.15);}100%{transform:translateY(0) scale(1);} }
+        .animate-float{ animation: floaty 6s ease-in-out infinite; }
+      `}</style>
+    </div>
+  );
+}
+
+function SimulationCanvas() {
+  return (
+    <div className="w-full h-full bg-gradient-to-br from-slate-800/40 to-black/30 flex items-center justify-center text-slate-300">
+      <div className="text-center">
+        <div className="text-sm mb-2">3D Digital Twin (preview)</div>
+        <div className="w-56 h-36 rounded-md bg-gradient-to-br from-slate-900/40 to-slate-800/20 border border-white/5 flex items-center justify-center">
+          <svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" className="opacity-90">
+            <rect x="6" y="28" width="108" height="36" rx="6" fill="#0f1724" stroke="#9ca3af" strokeWidth="0.6" />
+            <circle cx="30" cy="46" r="6" fill="#60a5fa" />
+            <path d="M52 36 L72 28 L92 36 L72 44 Z" fill="#34d399" opacity="0.9" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function QuickStats() {
+  return (
+    <section className="grid md:grid-cols-4 gap-4">
+      <StatCard title="Active Visitors" value="1,24,560" />
+      <StatCard title="Zones Monitored" value="18" />
+      <StatCard title="SOS Alerts" value="24" tone="warn" />
+      <StatCard title="Avg Response" value="2m 18s" />
+    </section>
+  );
+}
+
+function StatCard({title, value, tone}){
+  const toneClass = tone === 'warn' ? 'bg-amber-600/10 border-amber-600 text-amber-300' : 'bg-white/3 border-white/5';
+  return (
+    <div className={`p-4 rounded-xl border ${toneClass}`}>
+      <div className="text-xs text-slate-300">{title}</div>
+      <div className="text-2xl font-semibold mt-2">{value}</div>
+    </div>
+  );
+}
+
+function FeaturesGrid(){
+  const features = [
+    {title: 'Real-Time Crowd Heatmaps', desc: 'Density maps with time-series and alerts.'},
+    {title: 'Drone & CCTV Fusion', desc: 'AI analysis of live feeds for anomalies.'},
+    {title: 'Emergency SOS System', desc: 'App & wearable SOS with nearest volunteer routing.'},
+    {title: 'Wearable GPS Bands', desc: 'Family tracking and missing-person recovery.'},
+    {title: 'Smart Resource Optimization', desc: 'Predictive supply and sanitation planning.'},
+    {title: 'Disaster Simulation', desc: 'Run ' + 'what-if' + ' evacuation scenarios.'},
+    {title: 'Health Monitoring Sensors', desc: 'Air, water, and vital telemetry sensors.'},
+    {title: 'Multilingual Voice Assistant', desc: 'Marathi, Hindi, English voice/text support.'},
+    {title: 'Volunteer Coordination App', desc: 'Live routes and assignments for teams.'},
+    {title: 'Incident Replay & Analytics', desc: 'Post-event AI reports for planners.'},
+  ];
+
+  return (
+    <section id="features">
+      <h3 className="text-2xl font-bold mb-4">Features & Innovations</h3>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {features.map((f, i) => (
+          <article key={i} className="p-4 bg-white/3 rounded-xl border border-white/5">
+            <h4 className="font-semibold">{f.title}</h4>
+            <p className="mt-2 text-sm text-slate-300">{f.desc}</p>
+            <div className="mt-3 text-xs text-slate-400">Integration: <span className="italic">Placeholder</span></div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function LiveDemoSection(){
+  return (
+    <section id="demo" className="grid md:grid-cols-3 gap-6 items-start">
+      <div className="md:col-span-2 bg-gradient-to-br from-slate-800/40 to-black/30 rounded-xl p-4 border border-white/5">
+        <h4 className="font-semibold">Live Demo Controls</h4>
+        <p className="text-sm text-slate-400 mb-4">Simulate events and visualize responses. (Connect to backend/Sim engine for full interactivity.)</p>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <button className="px-3 py-2 rounded bg-slate-700/40">Simulate Stampede</button>
+          <button className="px-3 py-2 rounded bg-slate-700/40">Trigger Flood</button>
+          <button className="px-3 py-2 rounded bg-amber-400 text-indigo-900">Generate SOS</button>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="p-3 rounded bg-white/3">
+            <div className="text-xs text-slate-300">Heatmap</div>
+            <div className="h-28 mt-2 rounded bg-gradient-to-br from-rose-900 via-amber-800 to-emerald-700" />
+          </div>
+          <div className="p-3 rounded bg-white/3">
+            <div className="text-xs text-slate-300">Drone Feed</div>
+            <div className="h-28 mt-2 rounded bg-black/40 flex items-center justify-center">CCTV / Drone</div>
+          </div>
+        </div>
+
+      </div>
+
+      <aside className="p-4 rounded-xl border bg-white/3">
+        <h5 className="font-semibold">Quick Actions</h5>
+        <ul className="mt-3 text-sm text-slate-300 space-y-2">
+          <li>Send Alert to Volunteers</li>
+          <li>Lockdown Zone</li>
+          <li>Trigger Evacuation Route</li>
+          <li>Broadcast Multilingual Message</li>
+        </ul>
+      </aside>
+    </section>
+  );
+}
+
+function Integrations(){
+  return (
+    <section id="integrations">
+      <h3 className="text-2xl font-bold mb-4">Integrations & Architecture</h3>
+      <div className="grid md:grid-cols-3 gap-4">
+        <IntegrationCard title="Data Ingest" items={[ 'Wearable GPS', 'IoT sensors', 'Drone/CCTV feeds', 'Traffic APIs' ]} />
+        <IntegrationCard title="Processing & AI" items={[ 'Stream processing (Kafka)', 'Pose & anomaly detection', 'Predictive ML (crowd risk)', 'Evacuation planner' ]} />
+        <IntegrationCard title="Frontend & Ops" items={[ '3D twin (Cesium/Three.js)', 'Realtime dashboard', 'Volunteer app', 'Multilingual assistant' ]} />
+      </div>
+
+      <div className="mt-6 p-4 rounded-xl border bg-white/3">
+        <h4 className="font-semibold">Deployment suggestions</h4>
+        <ol className="mt-2 text-sm text-slate-300 list-decimal pl-6 space-y-2">
+          <li>Cloud: AWS/GCP for scalable streaming & storage</li>
+          <li>Edge: Local compute nodes for low-latency drone analytics</li>
+          <li>Security: End-to-end encryption, role-based access</li>
+          <li>Compliance: Data minimization & consent tracking</li>
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function IntegrationCard({title, items}){
+  return (
+    <div className="p-4 rounded-xl border bg-black/20">
+      <h5 className="font-semibold">{title}</h5>
+      <ul className="mt-3 text-sm text-slate-300 space-y-1">
+        {items.map((it,i)=> <li key={i}>• {it}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+function Footer(){
+  return (
+    <footer id="contact" className="py-8 text-slate-300">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 px-6">
+        <div>
+          <div className="font-semibold">KumbhTwin — Safety by design</div>
+          <div className="text-sm text-slate-400">Built for Kumbh Mela 2027 (Nashik) — prototype UI for demo & hackathons</div>
+        </div>
+        <div className="flex gap-4">
+          <a className="text-sm hover:underline">Privacy</a>
+          <a className="text-sm hover:underline">Docs</a>
+          <a className="text-sm hover:underline">Contact</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/*
+Extra: Tailwind utility classes used. If you don't use Tailwind, copy styles or convert to plain CSS.
+
+Extensions & next steps (I can implement any of these for you):
+- Connect 3D twin using CesiumJS or Three.js and feed synthetic crowd data.
+- Integrate real-time heatmaps using Mapbox/Leaflet and WebSockets.
+- Build volunteer & SOS backend with Firebase Realtime DB + Cloud Functions.
+- Drone/CCTV: run object detection on edge (NVIDIA Jetson) and push detections to central stream.
+- Multilingual voice assistant: use Whisper + LLM for intent handling and TTS for replies.
+- Add authentication (OAuth2) and role-based access for control room / volunteers / vendors.
+*/

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kumbh CrowdFlow AI – Nashik (PoC)</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827ee; --muted:#94a3b8; --text:#e5e7eb; --accent:#22c55e; --accent2:#38bdf8; --warn:#f59e0b; --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+    a{color:var(--accent2);text-decoration:none}
+    header{position:sticky;top:0;background:linear-gradient(180deg,#0f172a,rgba(15,23,42,0.6));backdrop-filter:blur(8px);z-index:50;border-bottom:1px solid #1f2937}
+    .container{max-width:1120px;margin:0 auto;padding:0 18px}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;gap:10px;align-items:center}
+    .brand .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;color:#0b1020}
+    .btn{background:var(--accent);color:#041016;border:none;padding:10px 16px;border-radius:14px;font-weight:700;cursor:pointer;transition:transform .06s ease,opacity .2s;color:#051014}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:#1f2937;color:#e5e7eb;border:1px solid #334155}
+    .btn.warn{background:var(--warn);color:#0b1020}
+    .btn.danger{background:var(--danger);color:#0b1020}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;padding:40px 0 26px}
+    .hero h1{font-size:clamp(28px,4vw,46px);line-height:1.1;margin:0 0 12px 0}
+    .hero p{color:var(--muted);font-size:clamp(14px,1.7vw,18px)}
+    .card{background:var(--card);border:1px solid #1f2937;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .grid{display:grid;gap:16px}
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .grid-2{grid-template-columns:repeat(2,1fr)}
+    @media(max-width:900px){.hero{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}}
+    h2{font-size:24px;margin:8px 0 6px}
+    h3{font-size:18px;margin:6px 0}
+    section{padding:22px 0}
+    .badge{display:inline-block;padding:4px 10px;border:1px solid #334155;border-radius:999px;color:#cbd5e1;font-size:12px}
+    input,select,textarea{width:100%;padding:10px;border-radius:12px;background:#0b1224;border:1px solid #27324a;color:#e5e7eb}
+    label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
+    .footer{border-top:1px solid #1f2937;color:#94a3b8;padding:20px 0 40px}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;background:#0b1224;border:1px solid #27324a;border-bottom-width:3px;padding:2px 8px;border-radius:8px}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:#0b1224;border:1px solid #27324a;color:#cbd5e1}
+    .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .mt-1{margin-top:6px}.mt-2{margin-top:10px}.mt-3{margin-top:16px}.mt-4{margin-top:22px}
+    .hidden{display:none}
+    .list{margin:0;padding-left:18px;color:#cbd5e1}
+    .list li{margin:6px 0}
+    .success{border-color:#14532d;background:rgba(34,197,94,.09)}
+    .risk-low{border-left:6px solid var(--accent)}
+    .risk-med{border-left:6px solid var(--warn)}
+    .risk-high{border-left:6px solid var(--danger)}
+    #map{width:100%;height:280px;border-radius:16px;border:1px solid #1f2937;background:#0b1224;display:grid;place-items:center;color:#94a3b8}
+    .lang{cursor:pointer}
+    .stat{display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid #27324a;border-radius:14px;background:#0b1224}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">KA</div>
+        <div>
+          <div style="font-weight:800">Kumbh CrowdFlow AI</div>
+          <div class="badge">Nashik • PoC • MVP</div>
+        </div>
+      </div>
+      <div class="flex">
+        <a class="pill" href="#demo">Demo</a>
+        <a class="pill" href="#problem">Problem</a>
+        <a class="pill" href="#solution">Solution</a>
+        <a class="pill" href="#team">Team</a>
+        <span class="pill lang" id="langToggle" title="Switch language">EN / MR</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1 id="titleText">AI‑assisted crowd safety with real‑time risk scoring</h1>
+        <p id="subtitleText">Simulate footfall, flow & capacity → get instant risk level, diversions & announcements.</p>
+        <div class="mt-3 flex">
+          <button class="btn" onclick="scrollToId('demo')">Live Demo</button>
+          <button class="btn secondary" onclick="scrollToId('how')">How we built it</button>
+        </div>
+        <div class="mt-2">
+          <span class="kbd">Tip</span> Plug this MVP into camera/IoT feeds later. Today it runs with simulated inputs.
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="mt-1">One‑liner</h3>
+        <p style="color:#cbd5e1" id="oneliner">We reduce crowd congestion by prioritizing hotspots and suggesting diversions in seconds.</p>
+        <div class="grid grid-3 mt-2">
+          <div class="card">
+            <div class="badge">Pain</div>
+            <p class="mt-1" id="pain">Manual monitoring is slow; sudden surges cause bottlenecks.</p>
+          </div>
+          <div class="card">
+            <div class="badge">Solution</div>
+            <p class="mt-1" id="solmini">Risk score from density + flow + capacity; clear actions.</p>
+          </div>
+          <div class="card">
+            <div class="badge">Impact</div>
+            <p class="mt-1" id="impact">Faster response, safer movement, better utilization of exits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="card">
+      <h2>Live Demo</h2>
+      <div class="grid grid-2 mt-2">
+        <div>
+          <label for="sector">Sector / Ghat</label>
+          <select id="sector">
+            <option>Sector A</option>
+            <option>Sector B</option>
+            <option>Sector C</option>
+          </select>
+          <label class="mt-2" for="density">Estimated Density (people / 10 m²)</label>
+          <input id="density" type="number" min="0" placeholder="e.g., 35" />
+          <label class="mt-2" for="inflow">Inflow (people per minute)</label>
+          <input id="inflow" type="number" min="0" placeholder="e.g., 900" />
+          <label class="mt-2" for="capacity">Exit Capacity (people per minute)</label>
+          <input id="capacity" type="number" min="0" placeholder="e.g., 800" />
+          <label class="mt-2" for="event">Event Mode</label>
+          <select id="event">
+            <option value="normal">Normal</option>
+            <option value="peak">Peak (Snan)</option>
+          </select>
+          <label class="mt-2" for="weather">Weather</label>
+          <select id="weather">
+            <option value="normal">Normal</option>
+            <option value="hot">Hot</option>
+          </select>
+          <div class="mt-3 flex">
+            <button class="btn" onclick="runDemo()">Compute Risk</button>
+            <button class="btn secondary" onclick="preset('low')">Low</button>
+            <button class="btn warn" onclick="preset('med')">Med</button>
+            <button class="btn danger" onclick="preset('high')">High</button>
+            <button class="btn secondary" onclick="resetDemo()">Reset</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="output">
+            <h3>Result</h3>
+            <div id="riskBox" class="stat"><span>Risk</span><strong id="riskLevel">—</strong></div>
+            <div class="stat mt-2"><span>Queue Δ (in - out)</span><strong id="queueDelta">—</strong></div>
+            <div class="stat mt-2"><span>Actions</span><span id="actions">Fill inputs & Compute.</span></div>
+            <div class="mt-2"><button class="btn secondary" onclick="exportPlan()">Export Plan (.txt)</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div id="map" class="card">Map loads if internet is available (Leaflet). Otherwise, this placeholder shows.</div>
+      </div>
+    </section>
+
+    <section id="problem" class="card">
+      <h2>Problem & Insights</h2>
+      <ul class="list">
+        <li>High, time‑varying footfall with surge moments (Snan).</li>
+        <li>Multiple entry/exit points and narrow lanes cause bottlenecks.</li>
+        <li>Manual radio updates can be delayed; need objective, quick scoring.</li>
+      </ul>
+    </section>
+
+    <section id="solution" class="card">
+      <h2>Solution & MVP</h2>
+      <div class="grid grid-2">
+        <div>
+          <h3>Core Features (MVP)</h3>
+          <ul class="list">
+            <li>Real‑time risk score using density, inflow, exit capacity, context.</li>
+            <li>Clear actions: divert routes, stagger inflow, open extra exits.</li>
+            <li>Announcements templates in MR/EN/HI; SOS & missing‑person form.</li>
+          </ul>
+          <h3 class="mt-3">Stretch</h3>
+          <ul class="list">
+            <li>Camera AI (headcount) via TensorFlow.js; heatmaps.</li>
+            <li>QR/GPS wristbands for family link & location ping.</li>
+            <li>Operator dashboard with role‑based login.</li>
+          </ul>
+        </div>
+        <div class="card success">
+          <h3>Value Proposition</h3>
+          <p>In <strong>minutes</strong>, supervisors get <strong>objective risk</strong> and <strong>actionable steps</strong> to decongest hotspots.</p>
+          <h3 class="mt-2">Tech Stack</h3>
+          <p class="mt-1"><span class="badge">HTML</span> <span class="badge">CSS</span> <span class="badge">JavaScript</span> <span class="badge">(Leaflet optional)</span> <span class="badge">(TF.js optional)</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="card">
+      <h2>How we built it</h2>
+      <ul class="list">
+        <li>Defined simple inputs that mimic sensors/cameras.</li>
+        <li>Designed risk formula and decision rules (see code).</li>
+        <li>Added bilingual UI and exportable action plan.</li>
+        <li>Fallbacks for poor internet (no external libs required).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Roadmap</h2>
+      <div class="grid grid-3">
+        <div class="card"><h3>Phase 1</h3><p>MVP + simulations</p></div>
+        <div class="card"><h3>Phase 2</h3><p>Connect to cameras / wristbands</p></div>
+        <div class="card"><h3>Phase 3</h3><p>Pilot with on‑ground staff</p></div>
+      </div>
+    </section>
+
+    <section id="team" class="card">
+      <h2>Team</h2>
+      <div class="grid grid-3">
+        <div class="card"><h3>Lead</h3><p>Problem & Operations</p></div>
+        <div class="card"><h3>Frontend</h3><p>UI & Logic</p></div>
+        <div class="card"><h3>Data/AI</h3><p>Models & Evaluation</p></div>
+      </div>
+    </section>
+
+    <section id="contact" class="card">
+      <h2>Contact</h2>
+      <p>Email: <a href="mailto:team@kumbh.local">team@kumbh.local</a> · GitHub: <a href="#">/kumbh-crowdflow-ai</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">Built for <strong>SunHacks @ Sandip University</strong> · Replace placeholders and push to GitHub Pages for instant hosting.</div>
+  </footer>
+
+  <script>
+    function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}    
+    function preset(level){
+      const d = document.getElementById('density');
+      const i = document.getElementById('inflow');
+      const c = document.getElementById('capacity');
+      const e = document.getElementById('event');
+      if(level==='low'){d.value=20;i.value=400;c.value=700;e.value='normal';}
+      if(level==='med'){d.value=45;i.value=900;c.value=800;e.value='normal';}
+      if(level==='high'){d.value=70;i.value=1600;c.value=900;e.value='peak';}
+      runDemo();
+    }
+    function riskScore(density, inflow, capacity, event, weather){
+      // thresholds (tunable)
+      const baseMax = event==='peak'?55:45; // comfortable density per 10 m²
+      const sat = density / baseMax; // saturation >1 is risky
+      const qDelta = inflow - capacity; // positive = queue builds
+      const qFactor = qDelta<=0 ? 0 : Math.min(qDelta/600, 1.2);
+      const heat = weather==='hot' ? 0.2 : 0.0; // hot weather adds risk
+      // Weighted score 0..3+
+      const score = 0.7*sat + 0.5*qFactor + heat;
+      return {score, qDelta};
+    }
+    function actionsFor(score, qDelta){
+      const acts = [];
+      if(score < 0.9){
+        acts.push('Maintain flow; routine patrols.');
+      } else if(score < 1.4){
+        if(qDelta>0) acts.push('Stagger inflow for 5–10 min.');
+        acts.push('Open one auxiliary exit if available.');
+        acts.push('Play advisory announcement.');
+      } else {
+        acts.push('Divert incoming to adjacent sector.');
+        acts.push('Open all auxiliary exits; make one‑way lanes.');
+        acts.push('Deploy marshals + barricades for 15 min.');
+        acts.push('Priority passage for elderly/children.');
+      }
+      return acts;
+    }
+    function runDemo(){
+      const sec = document.getElementById('sector').value;
+      const density = Number(document.getElementById('density').value||0);
+      const inflow = Number(document.getElementById('inflow').value||0);
+      const capacity = Number(document.getElementById('capacity').value||0);
+      const event = document.getElementById('event').value;
+      const weather = document.getElementById('weather').value;
+      if(!density||!inflow||!capacity){return alert('Please fill density, inflow and capacity');}
+
+      const {score, qDelta} = riskScore(density, inflow, capacity, event, weather);
+      const riskEl = document.getElementById('riskLevel');
+      const box = document.getElementById('output');
+      const deltaEl = document.getElementById('queueDelta');
+      const actsEl = document.getElementById('actions');
+
+      let cls='risk-low', label='LOW';
+      if(score>=0.9 && score<1.4){cls='risk-med'; label='MEDIUM';}
+      if(score>=1.4){cls='risk-high'; label='HIGH';}
+
+      box.classList.remove('risk-low','risk-med','risk-high');
+      box.classList.add(cls);
+      riskEl.textContent = label+` (${score.toFixed(2)})`;
+      deltaEl.textContent = (qDelta>=0?'+':'') + qDelta + '/min';
+      actsEl.textContent = actionsFor(score,qDelta).join(' | ');
+    }
+    function resetDemo(){
+      document.getElementById('density').value='';
+      document.getElementById('inflow').value='';
+      document.getElementById('capacity').value='';
+      document.getElementById('event').value='normal';
+      document.getElementById('weather').value='normal';
+      document.getElementById('riskLevel').textContent='—';
+      document.getElementById('queueDelta').textContent='—';
+      document.getElementById('actions').textContent='Fill inputs & Compute.';
+      const box = document.getElementById('output'); box.classList.remove('risk-low','risk-med','risk-high');
+    }
+    function exportPlan(){
+      const sec = document.getElementById('sector').value;
+      const risk = document.getElementById('riskLevel').textContent;
+      const qd = document.getElementById('queueDelta').textContent;
+      const acts = document.getElementById('actions').textContent;
+      const content = `Kumbh CrowdFlow Plan
+Sector: ${sec}
+Risk: ${risk}
+Queue Delta: ${qd}
+Actions: ${acts}
+Time: ${new Date().toLocaleString()}`;
+      const blob = new Blob([content], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='crowdflow_plan.txt'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    }
+
+    // Optional: load Leaflet map if internet exists
+    (function(){
+      const Lcss = document.createElement('link');
+      Lcss.rel='stylesheet'; Lcss.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      const Ljs = document.createElement('script');
+      Ljs.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      Ljs.onload = ()=>{
+        const mapDiv = document.getElementById('map');
+        mapDiv.textContent='';
+        const map = L.map('map').setView([19.9975, 73.7898], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+        const sectors = { 'Sector A':[19.99,73.76], 'Sector B':[20.00,73.79], 'Sector C':[20.01,73.81] };
+        Object.entries(sectors).forEach(([name,coords])=>{
+          const m = L.marker(coords).addTo(map).bindPopup(name);
+        });
+      };
+      document.head.appendChild(Lcss); document.head.appendChild(Ljs);
+    })();
+
+    // Simple EN/MR toggle
+    const MR = {
+      title:'AI च्या मदतीने सुरक्षित गर्दी व्यवस्थापन',
+      sub:'घनता, येणारी‑जाणारी गर्दी व क्षमता यावरून धोका व उपाय त्वरित.',
+      one:'आम्ही हॉटस्पॉट ओळखून जलद उपाय सुचवतो.',
+      pain:'हाताने केलेली मॉनिटरिंग धीमी; अचानक वाढलेली गर्दी अडथळे निर्माण करते.',
+      sol:'घनता + आवक + क्षमता = धोका गुण; स्पष्ट कृती.',
+      imp:'जलद प्रतिसाद, सुरक्षित हालचाल, बाहेर पडण्याची क्षमता वाढवणे.'
+    };
+    const EN = {
+      title:'AI‑assisted crowd safety with real‑time risk scoring',
+      sub:'Simulate footfall, flow & capacity → get instant risk level, diversions & announcements.',
+      one:'We reduce crowd congestion by prioritizing hotspots and suggesting diversions in seconds.',
+      pain:'Manual monitoring is slow; sudden surges cause bottlenecks.',
+      sol:'Risk score from density + flow + capacity; clear actions.',
+      imp:'Faster response, safer movement, better utilization of exits.'
+    };
+    document.getElementById('langToggle').addEventListener('click',()=>{
+      const cur = document.getElementById('titleText').textContent;
+      const pack = cur.startsWith('AI')?MR:EN;
+      document.getElementById('titleText').textContent = pack.title;
+      document.getElementById('subtitleText').textContent = pack.sub;
+      document.getElementById('oneliner').textContent = pack.one;
+      document.getElementById('pain').textContent = pack.pain;
+      document.getElementById('solmini').textContent = pack.sol;
+      document.getElementById('impact').textContent = pack.imp;
+    });
+  </script>
+</body>
+</html>
